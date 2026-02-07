@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Cookbook Podcast — MCP Knowledge Graph</title>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G08YX4ETWD"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-G08YX4ETWD');
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg: #0f0f14;
+            --card: #16161d;
+            --accent: #8b5cf6;
+            --accent2: #06b6d4;
+            --accent3: #22c55e;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --border: #2a2a3a;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        /* Password Screen */
+        .password-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .password-screen h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .password-screen p {
+            color: var(--muted);
+            margin-bottom: 30px;
+        }
+        
+        .password-form {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .password-form input {
+            padding: 12px 20px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--text);
+            font-size: 1rem;
+            width: 250px;
+        }
+        
+        .password-form input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .password-form button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent);
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .password-form button:hover {
+            background: #7c3aed;
+        }
+        
+        .error-msg {
+            color: #ef4444;
+            margin-top: 15px;
+        }
+        
+        /* Main App */
+        .app { display: none; }
+        .app.visible { display: block; }
+        
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header .subtitle {
+            color: var(--muted);
+            font-size: 1.1rem;
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 25px;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        /* Search Section */
+        .search-section {
+            margin-bottom: 40px;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .search-input {
+            flex: 1;
+            min-width: 300px;
+            padding: 15px 20px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: var(--card);
+            color: var(--text);
+            font-size: 1.1rem;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .search-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            background: var(--accent);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .search-btn:hover {
+            background: #7c3aed;
+        }
+        
+        .search-type {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .search-type button {
+            padding: 8px 16px;
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .search-type button:hover,
+        .search-type button.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(139, 92, 246, 0.1);
+        }
+        
+        /* Results */
+        .results {
+            margin-top: 30px;
+        }
+        
+        .result-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .result-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.1);
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .result-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        .result-episode {
+            background: var(--accent);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .result-date {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .result-summary {
+            color: var(--text);
+            margin-bottom: 15px;
+            line-height: 1.7;
+        }
+        
+        .result-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .tag {
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--accent2);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .tag:hover {
+            background: rgba(6, 182, 212, 0.3);
+        }
+        
+        .tag.person {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--accent3);
+        }
+        
+        .tag.company {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent);
+        }
+        
+        /* Browse Section */
+        .browse-section {
+            margin-top: 40px;
+        }
+        
+        .browse-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .browse-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        
+        .browse-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .browse-item:hover {
+            border-color: var(--accent);
+            background: rgba(139, 92, 246, 0.1);
+        }
+        
+        .browse-item-name {
+            font-size: 0.9rem;
+        }
+        
+        .browse-item-count {
+            background: var(--accent);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn:hover,
+        .tab-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+            margin-top: 60px;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+        
+        .no-results h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+        
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.8rem; }
+            .stats-bar { gap: 20px; }
+            .stat-value { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Password Screen -->
+    <div id="passwordScreen" class="password-screen">
+        <h1>🎙️ AI Cookbook MCP</h1>
+        <p>Knowledge Graph Search — werchota.ai Course</p>
+        <div class="password-form">
+            <input type="password" id="passwordInput" placeholder="Enter password" onkeypress="if(event.key==='Enter')checkPassword()">
+            <button onclick="checkPassword()">Enter</button>
+        </div>
+        <p id="errorMsg" class="error-msg" style="display:none">Incorrect password</p>
+    </div>
+    
+    <!-- Main App -->
+    <div id="app" class="app">
+        <div class="header">
+            <h1>🎙️ AI Cookbook MCP</h1>
+            <div class="subtitle">Model Context Protocol — Knowledge Graph Search</div>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-value" id="statEpisodes">0</div>
+                <div class="stat-label">Episodes</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="statTags">0</div>
+                <div class="stat-label">Tags</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="statPeople">0</div>
+                <div class="stat-label">People</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="statCompanies">0</div>
+                <div class="stat-label">Companies</div>
+            </div>
+        </div>
+        
+        <div class="container">
+            <div class="search-section">
+                <div class="search-box">
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search episodes, topics, people, companies..." onkeypress="if(event.key==='Enter')performSearch()">
+                    <button class="search-btn" onclick="performSearch()">🔍 Search</button>
+                </div>
+                <div class="search-type">
+                    <button class="active" data-type="all" onclick="setSearchType('all', this)">All</button>
+                    <button data-type="tag" onclick="setSearchType('tag', this)">By Tag</button>
+                    <button data-type="person" onclick="setSearchType('person', this)">By Person</button>
+                    <button data-type="company" onclick="setSearchType('company', this)">By Company</button>
+                </div>
+            </div>
+            
+            <div id="results" class="results"></div>
+            
+            <div class="browse-section">
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="showBrowseTab('tags', this)">📌 Tags</button>
+                    <button class="tab-btn" onclick="showBrowseTab('people', this)">👤 People</button>
+                    <button class="tab-btn" onclick="showBrowseTab('companies', this)">🏢 Companies</button>
+                </div>
+                
+                <div id="tagsTab" class="tab-content active">
+                    <div id="tagsList" class="browse-grid"></div>
+                </div>
+                
+                <div id="peopleTab" class="tab-content">
+                    <div id="peopleList" class="browse-grid"></div>
+                </div>
+                
+                <div id="companiesTab" class="tab-content">
+                    <div id="companiesList" class="browse-grid"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>MCP Demo — werchota.ai | Powered by Adi 🙏</p>
+            <p style="margin-top:10px;font-size:0.85rem;">106 episodes indexed • Real-time knowledge graph search</p>
+        </div>
+    </div>
+    
+    <script>
+        let podcastData = null;
+        let searchType = 'all';
+        
+        const PASSWORD = 'werchota2026';
+        
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value;
+            if (input === PASSWORD) {
+                document.getElementById('passwordScreen').style.display = 'none';
+                document.getElementById('app').classList.add('visible');
+                loadData();
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        }
+        
+        async function loadData() {
+            try {
+                const response = await fetch('podcast-data.json');
+                podcastData = await response.json();
+                
+                // Update stats
+                document.getElementById('statEpisodes').textContent = podcastData.stats.totalEpisodes;
+                document.getElementById('statTags').textContent = podcastData.stats.totalTags;
+                document.getElementById('statPeople').textContent = podcastData.stats.totalPeople;
+                document.getElementById('statCompanies').textContent = podcastData.stats.totalCompanies;
+                
+                // Render browse lists
+                renderBrowseLists();
+                
+                // Show all episodes initially
+                showAllEpisodes();
+            } catch (err) {
+                console.error('Failed to load data:', err);
+            }
+        }
+        
+        function renderBrowseLists() {
+            // Tags
+            const tagsList = document.getElementById('tagsList');
+            const tags = Object.entries(podcastData.indexes.tags)
+                .map(([tag, eps]) => ({ name: tag, count: eps.length }))
+                .sort((a, b) => b.count - a.count);
+            tagsList.innerHTML = tags.map(t => `
+                <div class="browse-item" onclick="searchByTag('${t.name}')">
+                    <span class="browse-item-name">#${t.name}</span>
+                    <span class="browse-item-count">${t.count}</span>
+                </div>
+            `).join('');
+            
+            // People
+            const peopleList = document.getElementById('peopleList');
+            const people = Object.entries(podcastData.indexes.people)
+                .map(([person, eps]) => ({ name: person, count: eps.length }))
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 30);
+            peopleList.innerHTML = people.map(p => `
+                <div class="browse-item" onclick="searchByPerson('${p.name.replace(/'/g, "\\'")}')">
+                    <span class="browse-item-name">👤 ${p.name}</span>
+                    <span class="browse-item-count">${p.count}</span>
+                </div>
+            `).join('');
+            
+            // Companies
+            const companiesList = document.getElementById('companiesList');
+            const companies = Object.entries(podcastData.indexes.companies)
+                .map(([company, eps]) => ({ name: company, count: eps.length }))
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 50);
+            companiesList.innerHTML = companies.map(c => `
+                <div class="browse-item" onclick="searchByCompany('${c.name.replace(/'/g, "\\'")}')">
+                    <span class="browse-item-name">🏢 ${c.name}</span>
+                    <span class="browse-item-count">${c.count}</span>
+                </div>
+            `).join('');
+        }
+        
+        function showAllEpisodes() {
+            const results = podcastData.episodes.slice(-20).reverse();
+            renderResults(results, 'Latest Episodes');
+        }
+        
+        function setSearchType(type, btn) {
+            searchType = type;
+            document.querySelectorAll('.search-type button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+        
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) {
+                showAllEpisodes();
+                return;
+            }
+            
+            let results = [];
+            const queryLower = query.toLowerCase();
+            
+            if (searchType === 'tag') {
+                const tagEpisodes = podcastData.indexes.tags[query] || podcastData.indexes.tags[queryLower] || [];
+                results = tagEpisodes.map(epNum => podcastData.episodes.find(e => e.episode === epNum)).filter(Boolean);
+            } else if (searchType === 'person') {
+                for (const [person, epNums] of Object.entries(podcastData.indexes.people)) {
+                    if (person.toLowerCase().includes(queryLower)) {
+                        epNums.forEach(epNum => {
+                            const ep = podcastData.episodes.find(e => e.episode === epNum);
+                            if (ep && !results.includes(ep)) results.push(ep);
+                        });
+                    }
+                }
+            } else if (searchType === 'company') {
+                for (const [company, epNums] of Object.entries(podcastData.indexes.companies)) {
+                    if (company.toLowerCase().includes(queryLower)) {
+                        epNums.forEach(epNum => {
+                            const ep = podcastData.episodes.find(e => e.episode === epNum);
+                            if (ep && !results.includes(ep)) results.push(ep);
+                        });
+                    }
+                }
+            } else {
+                // Full text search
+                const keywords = queryLower.split(/\s+/).filter(k => k.length > 2);
+                results = podcastData.episodes
+                    .map(ep => {
+                        let score = 0;
+                        const searchText = `${ep.title} ${ep.summary} ${ep.content}`.toLowerCase();
+                        for (const keyword of keywords) {
+                            if (ep.title?.toLowerCase().includes(keyword)) score += 10;
+                            if (searchText.includes(keyword)) score += 1;
+                            if (ep.tags.some(t => t.includes(keyword))) score += 5;
+                        }
+                        return { ...ep, score };
+                    })
+                    .filter(ep => ep.score > 0)
+                    .sort((a, b) => b.score - a.score)
+                    .slice(0, 20);
+            }
+            
+            renderResults(results, `Results for "${query}"`);
+        }
+        
+        function searchByTag(tag) {
+            document.getElementById('searchInput').value = tag;
+            setSearchType('tag', document.querySelector('[data-type="tag"]'));
+            performSearch();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function searchByPerson(person) {
+            document.getElementById('searchInput').value = person;
+            setSearchType('person', document.querySelector('[data-type="person"]'));
+            performSearch();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function searchByCompany(company) {
+            document.getElementById('searchInput').value = company;
+            setSearchType('company', document.querySelector('[data-type="company"]'));
+            performSearch();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function renderResults(results, title) {
+            const container = document.getElementById('results');
+            
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="no-results">
+                        <h3>No results found</h3>
+                        <p>Try a different search term or browse by tags below</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <h3 style="margin-bottom:20px;color:var(--muted)">${title} (${results.length})</h3>
+                ${results.map(ep => `
+                    <div class="result-card">
+                        <div class="result-header">
+                            <span class="result-title">${ep.title || 'Untitled'}</span>
+                            <span class="result-episode">E${ep.episode || '?'}</span>
+                        </div>
+                        <div class="result-date">${formatDate(ep.date)}</div>
+                        <div class="result-summary">${cleanSummary(ep.summary)}</div>
+                        <div class="result-tags">
+                            ${(ep.tags || []).map(t => `<span class="tag" onclick="searchByTag('${t}')">#${t}</span>`).join('')}
+                            ${(ep.people || []).slice(0, 3).map(p => `<span class="tag person" onclick="searchByPerson('${p.replace(/'/g, "\\'")}')">👤 ${p}</span>`).join('')}
+                            ${(ep.companies || []).slice(0, 3).map(c => `<span class="tag company" onclick="searchByCompany('${c.replace(/'/g, "\\'")}')">🏢 ${c}</span>`).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+        
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        }
+        
+        function cleanSummary(summary) {
+            if (!summary) return '';
+            // Remove markdown headers and clean up
+            return summary
+                .replace(/^#.+$/gm, '')
+                .replace(/\*\*/g, '')
+                .replace(/\[\[.+?\]\]/g, '')
+                .trim()
+                .slice(0, 300) + '...';
+        }
+        
+        function showBrowseTab(tab, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tab + 'Tab').classList.add('active');
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+</html>
