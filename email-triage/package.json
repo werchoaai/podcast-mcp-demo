@@ -1,0 +1,15 @@
+{
+  "name": "email-triage",
+  "version": "1.0.0",
+  "description": "Microsoft 365 inbox triage tool using Graph API",
+  "type": "module",
+  "scripts": {
+    "start": "node triage.js",
+    "users": "node triage.js --list-users",
+    "malcolm": "node triage.js --filter-from=malcolm"
+  },
+  "dependencies": {
+    "@azure/identity": "^4.0.0",
+    "@microsoft/microsoft-graph-client": "^3.0.0"
+  }
+}
